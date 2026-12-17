@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block header %}{% endblock %}
+{# No visit counter here: this page only redirects to /fr/ or /en/, which count the visit. #}
+{% block analytics %}{% endblock %}
 {% block main %}
 <h1>{{ person.name }}</h1>
 {% for code in config.languages %}

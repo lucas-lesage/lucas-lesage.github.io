@@ -75,6 +75,7 @@ ui:
     kind_distinction: Distinction
     footer_source: Code source du site
     footer_rights: "Textes et images : tous droits réservés. Code du site sous licence MIT."
+    analytics_notice: "Statistiques de visite anonymes, sans cookie (GoatCounter)."
     root_title: Lucas Lesage, portfolio
     root_description: Portfolio bilingue de Lucas Lesage, en français et en anglais.
     root_prompt: Choisissez votre langue
@@ -129,6 +130,7 @@ ui:
     kind_distinction: Distinction
     footer_source: Site source code
     footer_rights: "Texts and images: all rights reserved. Site code under the MIT license."
+    analytics_notice: "Anonymous visit statistics, no cookies (GoatCounter)."
     root_title: Lucas Lesage, portfolio
     root_description: Bilingual portfolio of Lucas Lesage, in French and English.
     root_prompt: Choose your language

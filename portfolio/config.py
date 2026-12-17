@@ -1,6 +1,7 @@
 """Loading and validation of content/site.yaml."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +14,9 @@ _REQUIRED = (
     "site_url", "base_url", "languages", "default_language", "person", "cv",
     "pages", "nav", "ui", "repository_url", "copyright_year",
 )
+
+# A GoatCounter site code, as in https://<code>.goatcounter.com.
+_GOATCOUNTER_CODE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 @dataclass(frozen=True)
@@ -28,6 +32,21 @@ class SiteConfig:
     ui: dict[str, dict[str, str]]
     repository_url: str
     copyright_year: int
+    goatcounter: str = ""  # GoatCounter site code; empty means no visit statistics
+
+
+def _goatcounter_code(path: Path, data: dict) -> str:
+    """Return the optional analytics.goatcounter code, validated."""
+    analytics = data.get("analytics") or {}
+    if not isinstance(analytics, dict):
+        raise ContentError(f"{path}: analytics must be a mapping")
+    code = str(analytics.get("goatcounter") or "")
+    if code and not _GOATCOUNTER_CODE.fullmatch(code):
+        raise ContentError(
+            f"{path}: analytics.goatcounter must be a GoatCounter code such as 'lucaslesage' "
+            f"(lowercase letters, digits and hyphens), not {code!r}"
+        )
+    return code
 
 
 def normalise_base_url(raw: str) -> str:
@@ -89,4 +108,5 @@ def load_config(path: Path, base_url_override: str | None = None) -> SiteConfig:
         ui={k: dict(v) for k, v in data["ui"].items()},
         repository_url=data["repository_url"],
         copyright_year=int(data["copyright_year"]),
+        goatcounter=_goatcounter_code(path, data),
     )

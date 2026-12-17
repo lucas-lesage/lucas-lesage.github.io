@@ -40,5 +40,10 @@
 {% block main %}{% endblock %}
 </main>
 {% include "partials/footer.html" %}
+{% block analytics %}
+{% if config.goatcounter %}
+<script data-goatcounter="https://{{ config.goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{% endif %}
+{% endblock %}
 </body>
 </html>

@@ -3,7 +3,8 @@
  * language switch link is clicked. On the root page only (data-page="root"), redirects to the
  * remembered language, else to the browser language (French if it starts with "fr", else
  * English). Every other page is static and never redirects; without JavaScript the root
- * page offers both language links.
+ * page offers both language links. The redirect keeps the query string, so a tagged link such
+ * as /?ref=cv still tells the visit statistics (GoatCounter) where the visitor came from.
  */
 (function () {
   "use strict";
@@ -48,6 +49,6 @@
 
   if (root.dataset.page === "root") {
     var base = root.dataset.baseUrl || "/";
-    location.replace(base + (remembered() || preferred()) + "/");
+    location.replace(base + (remembered() || preferred()) + "/" + location.search);
   }
 })();

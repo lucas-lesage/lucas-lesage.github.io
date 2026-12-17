@@ -4,6 +4,11 @@
     {% for code in footer_langs %}
     <p lang="{{ code }}">{{ config.ui[code].footer_rights }}</p>
     {% endfor %}
+    {% if config.goatcounter %}
+    {% for code in footer_langs %}
+    <p lang="{{ code }}">{{ config.ui[code].analytics_notice }}</p>
+    {% endfor %}
+    {% endif %}
     <ul class="footer-links">
       <li><a href="mailto:{{ person.email }}">{{ person.email }}</a></li>
       <li><a href="{{ person.linkedin }}">{{ ui.linkedin_name }}</a></li>
