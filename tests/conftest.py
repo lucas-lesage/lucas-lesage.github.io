@@ -67,6 +67,12 @@ def _fixture_static() -> Path:
     return _MERGED_STATIC
 
 
+def site_root_files() -> list[str]:
+    """Files of the real site-root/ folder, as published at the root of the site."""
+    folder = ROOT / "site-root"
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+
+
 def fixture_paths() -> SitePaths:
     """Fixture content with the real templates and the real static files."""
     return SitePaths(

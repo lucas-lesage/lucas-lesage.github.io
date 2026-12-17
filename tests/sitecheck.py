@@ -1,6 +1,7 @@
 """Reusable consistency checker for a built site."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -44,11 +45,17 @@ def _target(out_dir: Path, base_url: str, url: str) -> Path | None:
     return out_dir / rel / "index.html" if rel == "" or rel.endswith("/") else out_dir / rel
 
 
-def check_site(out_dir: Path, base_url: str) -> list[str]:
-    """Return the problems found in the built site (empty when consistent)."""
+def check_site(out_dir: Path, base_url: str, ignore: Iterable[str] = ()) -> list[str]:
+    """Return the problems found in the built site (empty when consistent).
+
+    `ignore` lists files (relative to out_dir) that are not pages of the site,
+    such as the site-root/ files copied as-is (BuildResult.passthrough).
+    """
     out_dir = Path(out_dir)
     problems: list[str] = []
-    pages = {p: _parse(p) for p in sorted(out_dir.rglob("*.html"))}
+    skipped = set(ignore)
+    pages = {p: _parse(p) for p in sorted(out_dir.rglob("*.html"))
+             if p.relative_to(out_dir).as_posix() not in skipped}
     for path, page in pages.items():
         name = path.relative_to(out_dir).as_posix()
         text = path.read_text(encoding="utf-8")

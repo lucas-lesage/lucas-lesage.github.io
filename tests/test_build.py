@@ -3,6 +3,7 @@ import re
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 
 import pytest
 
@@ -14,6 +15,7 @@ from tests.conftest import (
     fixture_paths,
     fixture_paths_with_featured,
     fixture_paths_without,
+    site_root_files,
     write,
 )
 from tests.sitecheck import check_site
@@ -34,6 +36,26 @@ def test_fixture_site_builds(tmp_path):
 def test_fixture_site_is_consistent(tmp_path, base):
     build_site(fixture_paths(), tmp_path, base_url=base)
     assert check_site(tmp_path, base) == []
+
+
+def test_site_root_files_are_published_at_the_root(tmp_path):
+    site_root = tmp_path / "site-root"
+    site_root.mkdir()
+    write(site_root / "google123.html", "google-site-verification: google123.html\n")
+    out = tmp_path / "out"
+    result = build_site(replace(fixture_paths(), site_root=site_root), out)
+    assert (out / "google123.html").read_text() == "google-site-verification: google123.html\n"
+    assert not (out / "assets" / "google123.html").exists()
+    assert result.passthrough == ["google123.html"]
+    assert check_site(out, "/", ignore=result.passthrough) == []
+
+
+def test_site_root_file_cannot_replace_a_generated_page(tmp_path):
+    site_root = tmp_path / "site-root"
+    site_root.mkdir()
+    write(site_root / "index.html", "not the home page")
+    with pytest.raises(ContentError, match="site-root/index.html"):
+        build_site(replace(fixture_paths(), site_root=site_root), tmp_path / "out")
 
 
 def test_switch_points_to_twin_page(tmp_path):
@@ -141,7 +163,7 @@ def test_cli_builds_real_repository(tmp_path):
     run = subprocess.run([sys.executable, "build.py", "--out", str(out)], cwd=ROOT,
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
-    assert check_site(out, "/") == []
+    assert check_site(out, "/", ignore=site_root_files()) == []
 
 
 def test_cli_reports_content_error(tmp_path):
